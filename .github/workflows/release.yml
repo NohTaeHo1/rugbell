@@ -44,8 +44,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests and release APK
+        env:
+          # optional dApp Store release key (base64 keystore + passwords); without it the APK is debug-signed
+          KEYSTORE_B64: ${{ secrets.RUGBELL_KEYSTORE_B64 }}
+          RUGBELL_KEYSTORE_PASSWORD: ${{ secrets.RUGBELL_KEYSTORE_PASSWORD }}
+          RUGBELL_KEY_ALIAS: ${{ secrets.RUGBELL_KEY_ALIAS }}
+          RUGBELL_KEY_PASSWORD: ${{ secrets.RUGBELL_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export RUGBELL_KEYSTORE="$RUNNER_TEMP/release.keystore"
+            echo "signing with the release key"
+          else
+            echo "no release key secret: debug-signed APK (installable, not for the dApp Store)"
+          fi
           ./gradlew --no-daemon testDebugUnitTest assembleRelease -PproxyUrl="$PROXY_URL" -PappVersion="${TAG#v}"
           mkdir -p dist
           cp app/build/outputs/apk/release/*.apk "dist/rugbell-$TAG.apk"

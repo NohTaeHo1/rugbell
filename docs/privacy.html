@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rugbell Privacy Policy</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0E1116; color: #E6EDF3; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+h1 { font-size: 30px; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 32px 0 8px; }
+a { color: #FFB547; }
+.muted { color: #8B949E; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">Rugbell</a></p>
+<h1>Privacy Policy</h1>
+<p class="muted">Last updated: December 7, 2026</p>
+
+<p>Rugbell is an Android app that watches the Solana tokens you hold and raises an alarm when the market data shows signs of a rug pull. It has no accounts, no sign-up, no ads and no analytics or tracking libraries.</p>
+
+<h2>What stays on your phone</h2>
+<ul>
+<li>Your public wallet address, after you connect a wallet through Mobile Wallet Adapter or Seeker Connect.</li>
+<li>Your watchlist, recent token readings, alarm history and settings.</li>
+<li>The sign-in message your wallet signs. The signature is not sent anywhere.</li>
+</ul>
+<p>Uninstalling the app deletes all of this. Rugbell never asks for your private key or recovery phrase and cannot move your funds.</p>
+
+<h2>What leaves your phone, and to whom</h2>
+<ul>
+<li><strong>A public Solana RPC endpoint</strong> (api.mainnet-beta.solana.com). It receives your public wallet address so the app can read your token balances and check for a Seeker Genesis Token. This is public onchain data.</li>
+<li><strong>The Rugbell proxy</strong> (rugbell-proxy.rugbell.workers.dev, hosted on Cloudflare Workers). It receives the token and pool addresses you watch, and uses them to fetch market data from the CoinGecko API. If the direct Solana read fails, the app sends your public wallet address to the proxy instead, which reads the same public balances. The proxy does not store requests or keep logs of its own.</li>
+<li><strong>CoinGecko</strong> receives token and pool addresses from the proxy. It does not receive your IP address or your wallet address from Rugbell.</li>
+</ul>
+<p>Cloudflare, as the host of the proxy, may process your IP address as described in its own privacy policy.</p>
+
+<h2>Notifications</h2>
+<p>Alarms are created on your phone by a background check that runs about every 15 minutes. There is no push server, and no notification token is collected.</p>
+
+<h2>Children</h2>
+<p>Rugbell is not directed at children under 13.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, the new version will be posted on this page with a new date. Questions: open an issue at <a href="https://github.com/NohTaeHo1/rugbell/issues">github.com/NohTaeHo1/rugbell/issues</a>.</p>
+</main>
+</body>
+</html>

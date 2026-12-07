@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rugbell</title>
+<meta name="description" content="Rug alarms for the Solana tokens you hold: a native Android app for Seeker.">
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; background: #0E1116; color: #E6EDF3; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 40px 20px 64px; }
+.hero { display: flex; gap: 20px; align-items: center; }
+.hero img { width: 88px; height: 88px; border-radius: 20px; }
+h1 { font-size: 44px; margin: 0; }
+.tag { font-size: 21px; margin: 18px 0 8px; }
+a { color: #FFB547; }
+.muted { color: #8B949E; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 28px 0; }
+.shots img { width: 100%; border-radius: 14px; border: 1px solid #2b313a; }
+ul { padding-left: 22px; }
+</style>
+</head>
+<body>
+<main>
+<div class="hero"><img src="dapp-store/icon-512.png" alt="Rugbell icon"><h1>Rugbell</h1></div>
+<p class="tag">Rug alarms for the Solana tokens you hold, on your phone.</p>
+<p>Rugbell connects to your wallet with Seeker Connect (Mobile Wallet Adapter), imports the tokens you hold, and checks them about every 15 minutes, even with the app closed. It raises an alarm when liquidity leaves the main pool, sellers pile in, one wallet dumps a large share of the pool, the price falls sharply, or the top holders' share moves.</p>
+<ul>
+<li><a href="https://github.com/NohTaeHo1/rugbell/releases/latest">Download the APK</a> (Android 8.0+)</li>
+<li><a href="https://github.com/NohTaeHo1/rugbell">Source code</a></li>
+<li><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Service</a></li>
+</ul>
+<div class="shots">
+<img src="screenshots/1-alarms.png" alt="Alarms screen">
+<img src="screenshots/2-notifications.png" alt="Alarm notifications">
+<img src="screenshots/3-widget.png" alt="Home screen widget">
+<img src="screenshots/4-detail.png" alt="Token risk card">
+</div>
+<p class="muted">Data provided by <a href="https://www.coingecko.com/en/api">CoinGecko</a>. Rugbell is an information tool, not financial advice.</p>
+</main>
+</body>
+</html>

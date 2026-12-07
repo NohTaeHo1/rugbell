@@ -103,6 +103,15 @@ Deploy the proxy as a Cloudflare Worker (`proxy/worker.mjs`, secret `COINGECKO_A
 
 For the wallet flow on an emulator, install the Fake Wallet from the [Mobile Wallet Adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases) (`fakewallet-v1-debug.apk`).
 
+## Solana dApp Store readiness
+
+The listing kit is in [`docs/dapp-store/`](docs/dapp-store/). It was checked against the Solana Mobile publishing docs on Dec 7, 2026.
+- **Text:** app name, a short description (41 of 50 characters), the long description and the first release notes.
+- **Graphics:** a 512 × 512 icon, a 1200 × 600 banner and four 1080 × 1920 screenshots.
+- **Pages:** the website, privacy policy and terms of service are public HTTPS pages: [site](https://nohtaeho1.github.io/rugbell/), [privacy](https://nohtaeho1.github.io/rugbell/privacy.html), [terms](https://nohtaeho1.github.io/rugbell/terms.html).
+- **APK:** it includes arm64-v8a, and `versionCode` follows the release tag. `release.yml` signs with a dedicated release key once the key's repository secrets exist. The dApp Store rejects debug builds, but the hackathon APK stays debug-signed until then so anyone can install it.
+- **Publisher steps:** creating the key, passing Publisher Portal KYC and minting the App NFT are left to the publisher (listed in the kit).
+
 ## Limits
 
 - Android runs periodic background work at most every 15 minutes, and may delay it in battery saver or Doze. A liquidity pull that completes inside one interval is reported on the next check.

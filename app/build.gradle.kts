@@ -9,10 +9,24 @@ val proxyUrl: String = (project.findProperty("proxyUrl") as String?) ?: "http://
 // -PappVersion=1.2.3 from the release workflow; versionCode follows it (1.2.3 -> 10203)
 val appVersion: String = (project.findProperty("appVersion") as String?) ?: "0.2.6"
 val appVersionCode: Int = appVersion.split(".").map { it.toIntOrNull() ?: 0 }.let { p -> p.getOrElse(0) { 0 } * 10000 + p.getOrElse(1) { 0 } * 100 + p.getOrElse(2) { 0 } }
+// dApp Store builds need a dedicated release key (debug-signed APKs are rejected there).
+// The release workflow sets these from repository secrets when they exist; otherwise the APK is debug-signed so anyone can install it.
+val releaseKeystore: String? = System.getenv("RUGBELL_KEYSTORE")?.takeIf { it.isNotBlank() }
 
 android {
     namespace = "com.rugbell"
     compileSdk = 37
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("RUGBELL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RUGBELL_KEY_ALIAS")
+                keyPassword = System.getenv("RUGBELL_KEY_PASSWORD")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.rugbell"
@@ -33,8 +47,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // installable release APK for judges (no Play Store upload key needed)
-            signingConfig = signingConfigs.getByName("debug")
+            // a dedicated release key when the workflow provides one, else the debug key so judges can install the APK
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
     compileOptions {
