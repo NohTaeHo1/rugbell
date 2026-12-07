@@ -261,7 +261,7 @@ def main():
     # which path served the wallet read (phone RPC or proxy fallback): the app logs it under the tag Rugbell
     wallet_log = adb("logcat", "-d", "-s", "Rugbell:I").stdout.decode("utf-8", "replace")
     for line in wallet_log.splitlines():
-        if "wallet read" in line:
+        if "wallet read" in line or "signature check" in line:
             log("app: " + line.strip())
 
     # the Fake Wallet holds nothing, like a judge's test wallet: start from today's trending tokens + SKR

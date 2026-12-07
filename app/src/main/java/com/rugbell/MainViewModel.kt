@@ -1,6 +1,7 @@
 package com.rugbell
 
 import android.app.Application
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.lifecycleScope
@@ -8,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.rugbell.data.Alarm
 import com.rugbell.data.Api
 import com.rugbell.data.Checker
+import com.rugbell.data.Ed25519
 import com.rugbell.data.Sensitivity
 import com.rugbell.data.Store
 import com.rugbell.data.TokenSnap
@@ -20,6 +22,7 @@ import com.solanamobile.seekerconnect.SeekerConnectException
 import com.solanamobile.seekerconnect.android.MwaSeekerLink
 import com.solanamobile.seekerconnect.android.SharedPreferencesAuthorizationCache
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +30,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 data class UiState(
@@ -91,10 +95,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val msg = "Rugbell wants you to sign in with your Solana account:\n$address\n\n" +
                 "Watch my token holdings and alert me about liquidity pulls, sell pressure and sharp drops.\n\n" +
                 "Issued At: ${Instant.now()}"
-            val sig = seekerConnect.signMessages(host, listOf(address), listOf(msg.encodeToByteArray())).single()
+            val message = msg.encodeToByteArray()
+            val reply = seekerConnect.signMessages(host, listOf(address), listOf(message)).single()
+            // Check the signature ourselves (Ed25519 against the address's public key) instead of trusting the wallet's reply.
+            val sig = Ed25519.detachedSignature(reply, message)
+            val valid = sig != null && withContext(Dispatchers.Default) {
+                runCatching { Ed25519.verify(Base58.decode(address), message, sig) }.getOrDefault(false)
+            }
+            Log.i("Rugbell", "signature check: reply ${reply.size} bytes, valid=$valid")
+            if (!valid) return@perform "The wallet's signature did not match this address, so nothing was imported."
             store.verifiedWallet = address
             _ui.update { it.copy(verified = true) }
-            val signed = "Signed (${Base58.encodeToString(sig).take(8)}…)."
+            val signed = "Signed (${Base58.encodeToString(sig!!).take(8)}…), signature checked."
             // Seeker Genesis Token: checked onchain by the proxy (Token-2022 group membership), shown as a badge
             val sgt = runCatching { api.seekerGenesis(address).firstOrNull() }.getOrNull()
             store.seekerGenesis = sgt
