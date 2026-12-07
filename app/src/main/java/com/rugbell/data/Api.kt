@@ -1,5 +1,6 @@
 package com.rugbell.data
 
+import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -135,17 +136,18 @@ class Api(private val baseUrl: String, private val rpc: SolanaRpc = SolanaRpc())
     /** Wallet reads go to Solana directly from the phone first; if that fails, the proxy is tried; if both fail, the phone's error is reported. */
     private suspend fun <T> phoneThenProxy(phone: suspend () -> T, proxy: suspend () -> T): T {
         val first = try {
-            return phone()
+            return phone().also { Log.i(TAG, "wallet read: from the phone over Solana RPC") }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             e
         }
         try {
-            return proxy()
+            return proxy().also { Log.i(TAG, "wallet read: phone RPC failed (${first.message}), used the proxy") }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            Log.w(TAG, "wallet read: phone RPC failed (${first.message}) and the proxy failed (${e.message})")
             first.addSuppressed(e)
             throw first
         }
@@ -193,6 +195,7 @@ class Api(private val baseUrl: String, private val rpc: SolanaRpc = SolanaRpc())
             "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
         )
         const val WSOL = "So11111111111111111111111111111111111111112"
+        private const val TAG = "Rugbell"
         private const val HOUR_MS = 60 * 60 * 1000L
         /** CoinGecko returns at most the latest 300 trades of a pool (seen in CI samples: exactly 300 for a busy pool). */
         private const val TRADES_CAP = 300
