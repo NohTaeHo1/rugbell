@@ -2,8 +2,14 @@ name: android
 
 on:
   push:
-    branches: [main, rugbell-dev]
+    branches: [main]
+    paths-ignore: ['README.md', 'docs/**']
   workflow_dispatch:
+    inputs:
+      proxy_url:
+        description: 'Run the demo against a deployed proxy (https://host, no trailing slash). Empty: the proxy on the CI host.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -29,11 +35,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests and APKs
+        env:
+          PROXY_URL: ${{ inputs.proxy_url }}
         run: |
           mkdir -p out
           chmod +x gradlew
-          # demo build: release (minified, what judges install) pointed at the proxy on the CI host
-          ./gradlew --no-daemon testDebugUnitTest assembleRelease -PproxyUrl=http://10.0.2.2:8787 2>&1 | tee out/gradle.log | tail -n 80
+          # demo build: release (minified, what judges install) pointed at the proxy on the CI host, or at a deployed proxy when given
+          if [ -z "$PROXY_URL" ]; then PROXY_URL=http://10.0.2.2:8787
+          elif ! [[ "$PROXY_URL" =~ ^https://[A-Za-z0-9.-]+$ ]]; then echo 'proxy_url must look like https://host'; exit 1; fi
+          echo "demo APK talks to $PROXY_URL" | tee out/proxy-url.txt
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease -PproxyUrl="$PROXY_URL" 2>&1 | tee out/gradle.log | tail -n 80
           cp app/build/outputs/apk/release/*.apk out/rugbell-demo.apk
 
       - name: Start the proxy (key from repository secret, never in the APK)
