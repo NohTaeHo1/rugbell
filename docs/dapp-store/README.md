@@ -9,9 +9,11 @@ Everything the [dApp Store Publisher Portal](https://publish.solanamobile.com) a
 | App name | Rugbell | 25 characters (7 used) |
 | Package name | `com.rugbell` | must match `applicationId` exactly |
 | Short description | Rug alarms for the Solana tokens you hold | 50 characters (41 used) |
-| Website | https://nohtaeho1.github.io/rugbell/ | public HTTPS, about the app |
-| Privacy policy | https://nohtaeho1.github.io/rugbell/privacy.html | public HTTPS |
-| Terms of service | https://nohtaeho1.github.io/rugbell/terms.html | public HTTPS |
+| Website | https://github.com/NohTaeHo1/rugbell | public HTTPS, about the app |
+| Privacy policy | https://github.com/NohTaeHo1/rugbell/blob/main/docs/privacy.md | public HTTPS |
+| Terms of service | https://github.com/NohTaeHo1/rugbell/blob/main/docs/terms.md | public HTTPS |
+
+`docs/index.html`, `privacy.html` and `terms.html` are the same pages as a small static site, ready for GitHub Pages (main branch, `/docs`) if a project site is preferred over the GitHub links.
 | Support | https://github.com/NohTaeHo1/rugbell/issues | |
 
 **Long description**
