@@ -258,6 +258,11 @@ def main():
         time.sleep(5)
     ns = snap("signed")
     signed = any(re.search(r"Signed \(", n["text"]) for n in ns)
+    # which path served the wallet read (phone RPC or proxy fallback): the app logs it under the tag Rugbell
+    wallet_log = adb("logcat", "-d", "-s", "Rugbell:I").stdout.decode("utf-8", "replace")
+    for line in wallet_log.splitlines():
+        if "wallet read" in line:
+            log("app: " + line.strip())
 
     # the Fake Wallet holds nothing, like a judge's test wallet: start from today's trending tokens + SKR
     with Clip("Empty wallet? Start with today's trending Solana tokens on CoinGecko, plus SKR.", speed=1.5, hold=2.5):
