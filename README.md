@@ -62,7 +62,7 @@ Data is attributed as "Data provided by CoinGecko" on every screen and notificat
 - **SKR:** the starter list always includes SKR (`SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`), so Seeker owners can watch the ecosystem token from the first minute.
 - **Phone-only features:** background checks with WorkManager, high-priority notifications with their own vibration pattern, a home screen widget (Glance) with your riskiest tokens and why each one is flagged, and the Android share sheet as an input.
 - Scaffolded with the Solana Mobile CLI from the official Kotlin template:
-  `npx solana-mobile@latest create rugbell --template gh:solana-mobile/templates/mobile/kotlin-compose-minimal` (first commit of this repo is the unmodified CLI output).
+  `npx solana-mobile@latest create rugbell --template gh:solana-mobile/templates/mobile/kotlin-compose-minimal` (the "Scaffold" commit, the first code commit in this repo's history, is the unmodified CLI output).
 
 ## Architecture
 
