@@ -57,8 +57,8 @@ Data is attributed as "Data provided by CoinGecko" on every screen and notificat
 ## How Solana Mobile is used
 
 - **Seeker Connect / Mobile Wallet Adapter** (`com.solanamobile:seeker-connect`): connect, authorization caching and restore, and `signMessages` for the sign-in message that proves wallet ownership before its holdings are imported. Tested end to end against the Mobile Wallet Adapter **Fake Wallet** on an emulator in CI.
-- **Onchain data:** the connected wallet's SPL token balances (Token and Token-2022 programs, `getTokenAccountsByOwner` on mainnet) define the watchlist.
-- **Seeker Genesis Token badge:** after sign-in, the proxy checks the wallet's Token-2022 mints onchain (`getMultipleAccounts`, TokenGroupMember extension pointing at the SGT group `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`) and the app shows a "Seeker Genesis Token holder" badge.
+- **Onchain data:** the connected wallet's SPL token balances (Token and Token-2022 programs, `getTokenAccountsByOwner` on mainnet) define the watchlist. The phone reads them straight from Solana's public JSON-RPC (no key involved); the proxy's `/v1/holdings` route is the fallback.
+- **Seeker Genesis Token badge:** after sign-in, the app checks the wallet's Token-2022 mints onchain (`getMultipleAccounts`, TokenGroupMember extension pointing at the SGT group `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`), again from the phone with the proxy's `/v1/seeker` as fallback, and shows a "Seeker Genesis Token holder" badge.
 - **SKR:** the starter list always includes SKR (`SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`), so Seeker owners can watch the ecosystem token from the first minute.
 - **Phone-only features:** background checks with WorkManager, high-priority notifications with their own vibration pattern, a home screen widget (Glance) with your riskiest tokens and why each one is flagged, and the Android share sheet as an input.
 - Scaffolded with the Solana Mobile CLI from the official Kotlin template:
@@ -71,10 +71,12 @@ Android app (Kotlin, Jetpack Compose)            Proxy (Cloudflare Worker, proxy
   Seeker Connect (MWA) ── wallet: connect, sign     holds COINGECKO_API_KEY (never in the APK)
   WorkManager (15 min) ─┐                           7 read-only routes, input validation, short cache
   Share sheet / paste ──┼── HTTPS ──────────────►   ├─► CoinGecko API (onchain, solana)
-  Notifications ◄───────┘                           └─► Solana RPC (token balances)
+  Notifications ◄───────┘                           └─► Solana RPC (fallback for wallet reads)
+  Wallet balances, SGT ── HTTPS (no key) ──► Solana mainnet JSON-RPC
 ```
 
 - `app/src/main/java/com/rugbell/data/Rules.kt`: alarm rules and card warnings (unit tested in `app/src/test`).
+- `data/SolanaRpc.kt`: wallet balances and the Seeker Genesis Token check, read from the phone (response parsing unit tested).
 - `data/Checker.kt`: one pass over the watchlist (fetch, compare with the last reading, record alarms, avoid repeats for 2 hours).
 - `work/Watch.kt`: background worker and notifications.
 - `proxy/worker.mjs`: the proxy; `proxy/server.mjs` runs the same code on Node for development and CI.
@@ -106,6 +108,7 @@ For the wallet flow on an emulator, install the Fake Wallet from the [Mobile Wal
 - The price adjustment for liquidity assumes a constant-product pool and ignores SOL's own move between two checks. For concentrated-liquidity pools (CLMM, DLMM) it is an approximation.
 - Holder data and authorities come from CoinGecko's token info and can lag; top 10 wallets can include exchange and pool wallets.
 - The trades endpoint returns a pool's most recent trades (up to 300 within 24 hours, per CoinGecko's docs), so for a very busy pool the "last hour" dollar totals may cover only the most recent part of the hour.
+- Wallet balances come from Solana's public mainnet RPC, which is rate-limited and meant for light use. It also refuses requests from Cloudflare Workers (HTTP 403, checked Dec 7, 2026), so the phone calls it directly. A production build would use a dedicated RPC provider, set on the proxy as `SOLANA_RPC_URL`.
 - The app does not trade. It tells you when to look.
 
 ## Attribution

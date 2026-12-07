@@ -1,5 +1,6 @@
 package com.rugbell.data
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -12,8 +13,9 @@ import java.time.OffsetDateTime
 /**
  * Talks to the app's own proxy, which calls the CoinGecko API with a key the app never sees.
  * All market data on screen comes from these calls ("Data provided by CoinGecko").
+ * Wallet balances need no key and are read from Solana directly ([SolanaRpc]).
  */
-class Api(private val baseUrl: String) {
+class Api(private val baseUrl: String, private val rpc: SolanaRpc = SolanaRpc()) {
 
     private suspend fun get(path: String): JSONObject = withContext(Dispatchers.IO) {
         val conn = URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection
@@ -110,18 +112,43 @@ class Api(private val baseUrl: String) {
         return out.filter { it !in STABLES && it != WSOL }.distinct()
     }
 
-    /** Seeker Genesis Token mints held by the wallet (verified onchain by the proxy through Token-2022 group membership). */
-    suspend fun seekerGenesis(owner: String): List<String> {
+    /**
+     * Seeker Genesis Token mints held by the wallet, verified onchain through Token-2022 group membership.
+     * Read from the phone over Solana RPC; the proxy's route is the fallback.
+     */
+    suspend fun seekerGenesis(owner: String): List<String> = phoneThenProxy({ rpc.seekerGenesis(owner) }) {
         val out = mutableListOf<String>()
         get("/v1/seeker?owner=" + enc(owner)).optJSONArray("sgt")?.let { a -> for (i in 0 until a.length()) out += a.optString(i) }
-        return out
+        out
     }
 
-    /** SPL token balances of a wallet (Solana mainnet RPC via the proxy). */
+    /** SPL token balances of a wallet (Token and Token-2022), read from the phone over Solana RPC; the proxy's route is the fallback. */
     suspend fun holdings(owner: String): List<String> {
-        val out = mutableListOf<String>()
-        get("/v1/holdings?owner=" + enc(owner)).optJSONArray("tokens")?.forEachObject { out += it.optString("mint") }
-        return out.filter { it.isNotBlank() && it !in STABLES && it != WSOL }.distinct()
+        val mints = phoneThenProxy({ rpc.holdings(owner) }) {
+            val out = mutableListOf<String>()
+            get("/v1/holdings?owner=" + enc(owner)).optJSONArray("tokens")?.forEachObject { out += it.optString("mint") }
+            out
+        }
+        return mints.filter { it.isNotBlank() && it !in STABLES && it != WSOL }.distinct()
+    }
+
+    /** Wallet reads go to Solana directly from the phone first; if that fails, the proxy is tried; if both fail, the phone's error is reported. */
+    private suspend fun <T> phoneThenProxy(phone: suspend () -> T, proxy: suspend () -> T): T {
+        val first = try {
+            return phone()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e
+        }
+        try {
+            return proxy()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            first.addSuppressed(e)
+            throw first
+        }
     }
 
     private fun authority(a: JSONObject, key: String): Boolean? {
