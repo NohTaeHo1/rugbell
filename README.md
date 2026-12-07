@@ -4,7 +4,9 @@
 
 A native Android app for Solana Mobile (Seeker), built for the Long Tail hackathon (Seeker Mobile Apps track). Market data: CoinGecko API. Wallet: Seeker Connect / Mobile Wallet Adapter.
 
-> Status: in active development during the hackathon (Dec 2026). APK and demo video link are added below as they are ready.
+> **Download:** [rugbell-v0.3.0.apk](https://github.com/NohTaeHo1/rugbell/releases/tag/v0.3.0) (Android 8.0+, SHA-256 in the release). It talks to the live proxy at `https://rugbell-proxy.rugbell.workers.dev`. Demo video: added here when ready.
+>
+> Status: in active development during the hackathon (Dec 2026).
 
 | Alarms first | Notifications | Home screen widget | Why it fired |
 |---|---|---|---|
