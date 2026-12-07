@@ -20,7 +20,7 @@ Long-tail tokens on Solana can lose most of their liquidity in minutes. Holders 
 
 ## What it does
 
-- **Connect and prove it's your wallet.** Connect with Seeker Connect (Mobile Wallet Adapter), then sign one Sign in with Solana style message. Rugbell reads your token balances and adds them to the watchlist. It never asks to move funds.
+- **Connect and prove it's your wallet.** Connect with Seeker Connect (Mobile Wallet Adapter), then sign one Sign in with Solana style message. Rugbell checks the Ed25519 signature against the wallet's address itself (it does not just trust the wallet's reply), then reads your token balances and adds them to the watchlist. It never asks to move funds.
 - **Add tokens from anywhere.** Share a post, a contract address or a DEX pool link to Rugbell from X, Telegram or a browser (Android share sheet), or paste a mint. Pool links are resolved to the pool's token.
 - **Plain-language risk cards.** Price, 1h change, main-pool liquidity, sells vs buys in the last hour, holders and top 10 share, mint and freeze authority, pool age.
 - **Background alarms.** Every 15 minutes (Android's minimum for periodic work), even with the app closed, Rugbell compares the new reading with the last one and sends a notification when a rule fires.
@@ -58,7 +58,7 @@ Data is attributed as "Data provided by CoinGecko" on every screen and notificat
 
 ## How Solana Mobile is used
 
-- **Seeker Connect / Mobile Wallet Adapter** (`com.solanamobile:seeker-connect`): connect, authorization caching and restore, and `signMessages` for the sign-in message that proves wallet ownership before its holdings are imported. Tested end to end against the Mobile Wallet Adapter **Fake Wallet** on an emulator in CI.
+- **Seeker Connect / Mobile Wallet Adapter** (`com.solanamobile:seeker-connect`): connect, authorization caching and restore, and `signMessages` for the sign-in message that proves wallet ownership before its holdings are imported. The app verifies the returned signature with Ed25519 (RFC 8032) against the address's public key, and imports nothing if it does not match. Tested end to end against the Mobile Wallet Adapter **Fake Wallet** on an emulator in CI.
 - **Onchain data:** the connected wallet's SPL token balances (Token and Token-2022 programs, `getTokenAccountsByOwner` on mainnet) define the watchlist. The phone reads them straight from Solana's public JSON-RPC (no key involved); the proxy's `/v1/holdings` route is the fallback.
 - **Seeker Genesis Token badge:** after sign-in, the app checks the wallet's Token-2022 mints onchain (`getMultipleAccounts`, TokenGroupMember extension pointing at the SGT group `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`), again from the phone with the proxy's `/v1/seeker` as fallback, and shows a "Seeker Genesis Token holder" badge.
 - **SKR:** the starter list always includes SKR (`SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3`), so Seeker owners can watch the ecosystem token from the first minute.
@@ -78,6 +78,7 @@ Android app (Kotlin, Jetpack Compose)            Proxy (Cloudflare Worker, proxy
 ```
 
 - `app/src/main/java/com/rugbell/data/Rules.kt`: alarm rules and card warnings (unit tested in `app/src/test`).
+- `data/Ed25519.kt`: verification of the sign-in signature, in plain Kotlin so it works on every supported Android version (unit tested with the RFC 8032 vectors and against the JDK's Ed25519 signer).
 - `data/SolanaRpc.kt`: wallet balances and the Seeker Genesis Token check, read from the phone (response parsing unit tested).
 - `data/Checker.kt`: one pass over the watchlist (fetch, compare with the last reading, record alarms, avoid repeats for 2 hours).
 - `work/Watch.kt`: background worker and notifications.
