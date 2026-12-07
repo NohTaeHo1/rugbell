@@ -46,7 +46,7 @@ The screenshots are the app's real emulator captures from CI, centered on the ap
 
 | Requirement | Status |
 |---|---|
-| arm64-v8a | Yes. The v0.3.0 APK includes `lib/arm64-v8a` (from androidx graphics), and everything else is Kotlin. |
+| arm64-v8a | Yes. The v0.3.1 APK includes `lib/arm64-v8a` (from androidx graphics), and everything else is Kotlin. |
 | Higher `versionCode` for every update | Yes. `versionCode` follows the release tag (v1.2.3 → 10203). |
 | Release key, not debug ("Debug builds are rejected") | **Ready, not yet issued.** `release.yml` signs with a dedicated key when the repository secrets `RUGBELL_KEYSTORE_B64`, `RUGBELL_KEYSTORE_PASSWORD`, `RUGBELL_KEY_ALIAS` and `RUGBELL_KEY_PASSWORD` exist. Until then the hackathon APK is debug-signed so anyone can install it. The key must stay the same for every later update. |
 
