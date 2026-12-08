@@ -4,15 +4,15 @@
 
 A native Android app for Solana Mobile (Seeker), built for the Long Tail hackathon (Seeker Mobile Apps track). Market data: CoinGecko API. Wallet: Seeker Connect / Mobile Wallet Adapter.
 
-> **Download:** [rugbell-v0.3.1.apk](https://github.com/NohTaeHo1/rugbell/releases/tag/v0.3.1) (Android 8.0+, SHA-256 in the release). It talks to the live proxy at `https://rugbell-proxy.rugbell.workers.dev`. Demo video: added here when ready.
+> **Download:** [rugbell-v0.3.2.apk](https://github.com/NohTaeHo1/rugbell/releases/tag/v0.3.2) (Android 8.0+, SHA-256 in the release; if an earlier Rugbell build is installed, uninstall it first, since each build is debug-signed with its own key). It talks to the live proxy at `https://rugbell-proxy.rugbell.workers.dev`. Demo video: added here when ready.
 >
 > Status: in active development during the hackathon (Dec 2026).
 
-| Alarms first | Notifications | Home screen widget | Why it fired |
+| Alarms first | Notifications | Home screen widget | What changed |
 |---|---|---|---|
-| <img src="docs/screenshots/1-alarms.png" width="200" alt="Home screen: recent alarms and risk cards"> | <img src="docs/screenshots/2-notifications.png" width="200" alt="Alarm notifications grouped"> | <img src="docs/screenshots/3-widget.png" width="200" alt="Home screen widget with the riskiest tokens"> | <img src="docs/screenshots/4-detail.png" width="200" alt="Token detail opened from a notification"> |
+| <img src="docs/screenshots/1-alarms.png" width="200" alt="Home screen: recent alarms and risk cards"> | <img src="docs/screenshots/2-notifications.png" width="200" alt="Alarm notifications grouped"> | <img src="docs/screenshots/3-widget.png" width="200" alt="Home screen widget with the riskiest tokens"> | <img src="docs/screenshots/4-detail.png" width="200" alt="Token detail opened from a notification: changes since the previous check, then the full reading"> |
 
-Screenshots from the CI demo run (Android emulator, MWA Fake Wallet, live CoinGecko data on Dec 7, 2026, build v0.2.4).
+Screenshots from the CI demo run (Android emulator, MWA Fake Wallet, live CoinGecko data on Dec 8, 2026, commit 77e3a74, CI run 48047870663).
 
 ## The problem
 
