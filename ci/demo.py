@@ -290,7 +290,7 @@ def main():
         tap(rid="refresh", why="check now", wait=8)
     snap("checked")
 
-    with Clip("Every token gets a plain-language risk card: liquidity, sell pressure, the largest sell, top 10 share, and warnings such as a brand-new pool.", hold=1.5):
+    with Clip("Every token gets a plain-language risk card: liquidity, sell pressure, the largest sell, top 10 share, and a warning line when something looks off.", hold=1.5):
         shell("input swipe 540 1700 540 900 900")
         time.sleep(2.5)
         shell("input swipe 540 1700 540 900 900")

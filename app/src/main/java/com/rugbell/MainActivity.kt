@@ -407,11 +407,11 @@ private fun Detail(t: TokenSnap, alarms: List<Alarm>, onClose: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     t.poolAddress?.let { pool ->
                         TextButton(onClick = { openUrl(ctx, "https://www.geckoterminal.com/solana/pools/$pool") }, modifier = Modifier.testTag("open_pool")) {
-                            Text("Pool on GeckoTerminal \u2197", style = MaterialTheme.typography.labelSmall)
+                            Text("GeckoTerminal \u2197", style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     TextButton(onClick = { openUrl(ctx, "https://solscan.io/token/${t.mint}") }, modifier = Modifier.testTag("open_token")) {
-                        Text("Token on Solscan \u2197", style = MaterialTheme.typography.labelSmall)
+                        Text("Solscan \u2197", style = MaterialTheme.typography.labelSmall)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

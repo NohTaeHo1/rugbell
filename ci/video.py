@@ -104,6 +104,7 @@ def main():
     parts += [segment(i, c) for i, c in enumerate(clips, 1)]
     parts.append(card("outro", "Rugbell",
                       "Recorded on an Android emulator with the MWA Fake Wallet. Every market number and alarm comes from live CoinGecko data. Nothing is simulated.\n\nData provided by CoinGecko", 4))
+    missing = [k for k, p in enumerate(parts) if not p]
     parts = [p for p in parts if p]
     with open(os.path.join(OUT, "concat.txt"), "w", encoding="utf-8") as f:
         f.writelines("file '%s'\n" % p for p in parts)
@@ -121,6 +122,10 @@ def main():
         os.replace(joined, final)
     print("segments: %s" % ", ".join("%s %.1fs" % (os.path.basename(p), duration(p)) for p in parts))
     print("video: %.1fs before fit, %.1fs final -> %s" % (total, duration(final), final))
+    if missing:
+        # parts are intro (0), steps 1..n, outro (n+1)
+        print("MISSING parts %s: the video lacks those scenes" % missing, flush=True)
+        return 2
     return 0
 
 

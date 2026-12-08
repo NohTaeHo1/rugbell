@@ -23,6 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # the emulator, the TTS model and the video clips need room: a run on Dec 8 lost a scene to "No space left on device"
+      - name: Free disk space (unused preinstalled toolchains on the runner)
+        run: |
+          df -h / | tail -n 1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift || true
+          df -h / | tail -n 1
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -98,9 +105,13 @@ jobs:
         if: always()
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null)
-          python3 -I ci/video.py || true
+          df -h / | tail -n 1
+          rc=0
+          python3 -I ci/video.py || rc=$?
           if [ -f out/rugbell-demo-video.mp4 ]; then ffmpeg -loglevel error -y -i out/rugbell-demo-video.mp4 -vf "fps=1/5,scale=180:-1,tile=9x4" -frames:v 1 out/sheet.png || true; fi
           ls -la out
+          # a missing scene fails the run instead of shipping a shorter video quietly
+          exit $rc
 
       - uses: actions/upload-artifact@v4
         if: always()
