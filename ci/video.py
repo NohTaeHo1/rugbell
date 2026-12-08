@@ -82,14 +82,22 @@ def segment(i, clip):
     speed = float(clip.get("speed") or 1.0)
     src = os.path.join(OUT, clip["file"])
     a_in, a_dur = audio_input("nar_%02d.wav" % i)
+    src_dur = duration(src)
+    src_in = ["-i", src]
+    if src_dur < 0.5:
+        # screenrecord writes frames only when the screen changes: a still screen can leave one frame and no duration,
+        # which the filter chain below cannot stretch (ffmpeg fails). Use that frame as a short still clip instead.
+        still = os.path.join(OUT, "still_%02d.png" % i)
+        if run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-frames:v", "1", still]):
+            src_in, src_dur = ["-loop", "1", "-framerate", "30", "-t", "0.5", "-i", still], 0.5
     # hold the last frame long enough for the narration to finish
-    hold = max(1.2, a_dur + 0.5 - duration(src) / speed)
+    hold = max(1.2, a_dur + 0.5 - src_dur / speed)
     vf = (f"setpts=PTS/{speed},fps=30,scale={W}:{H}:force_original_aspect_ratio=decrease,"
           f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color={BG},tpad=stop_mode=clone:stop_duration={hold:.2f},"
           f"drawbox=x=0:y=ih-{box}:w=iw:h={box}:color=black@0.78:t=fill,"
           + lines_filter("cap_%02d" % i, lines, 29, "white", H - box + 35, 44))
     out = os.path.join(OUT, "seg_%02d.mp4" % i)
-    ok = run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, *a_in,
+    ok = run(["ffmpeg", "-y", "-loglevel", "error", *src_in, *a_in,
               "-filter_complex", f"[0:v]{vf}[v];[1:a]aresample=48000,apad[a]", "-map", "[v]", "-map", "[a]", "-shortest", *ENC, out])
     return out if ok else None
 

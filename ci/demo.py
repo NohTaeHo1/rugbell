@@ -318,6 +318,10 @@ def main():
             time.sleep(2)
             ns = screen()
         note = find(ns, text=r"^[^ ]+: (selling outweighs|sellers outnumber|one wallet sold|down \d|liquidity pulled|large holders|supply is)")
+
+    # the tap happens inside this clip, so the detail opening is on camera
+    # (screenrecord writes frames only when the screen changes: a clip of an already open, still dialog can be a single frame)
+    with Clip("The detail compares this check with the previous one, then shows holders and mint and freeze authority, with links to GeckoTerminal and Solscan.", hold=2.5):
         if note:
             tap_node(note, "notification")
             time.sleep(4)
@@ -326,8 +330,6 @@ def main():
             time.sleep(1)
             scroll_top()
             tap(text=r"^(JOB|MIHAO|ORE|BP)$", why="token detail", wait=3)
-
-    with Clip("The detail compares this check with the previous one, then shows holders and mint and freeze authority, with links to GeckoTerminal and Solscan.", hold=2.5):
         time.sleep(3)
     snap("detail")
     shell("input keyevent KEYCODE_BACK")
