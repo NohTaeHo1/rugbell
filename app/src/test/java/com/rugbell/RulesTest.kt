@@ -34,6 +34,15 @@ class RulesTest {
         assertEquals("+5.5 pts", c["Top 10 hold"])
         // a different main pool is not compared
         assertTrue("Pool liquidity" !in Rules.changes(snap(pool = "P1"), snap(pool = "P2", t = 2_000_000L)).toMap())
+        // nothing moved: plain zeros, no "-0.0%" and no repeated "beyond the price move"
+        val same = Rules.changes(snap(liq = 100_000.0, price = 0.01, top10 = 40.0), snap(liq = 99_999.0, price = 0.01, top10 = 40.0, t = 2_000_000L)).toMap()
+        assertEquals("0.0%", same["Price"])
+        assertEquals("0.0%", same["Pool liquidity"])
+        assertEquals("0.0 pts", same["Top 10 hold"])
+        // price flat but liquidity down: the liquidity change speaks for itself
+        assertEquals("-30.0%", Rules.changes(snap(liq = 100_000.0, price = 0.01), snap(liq = 70_000.0, price = 0.01, t = 2_000_000L)).toMap()["Pool liquidity"])
+        assertEquals("0.0%", Rules.signedPct(-0.04))
+        assertEquals("-0.1%", Rules.signedPct(-0.06))
     }
 
     @Test

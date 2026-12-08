@@ -24,6 +24,7 @@ Long-tail tokens on Solana can lose most of their liquidity in minutes. Holders 
 - **Add tokens from anywhere.** Share a post, a contract address or a DEX pool link to Rugbell from X, Telegram or a browser (Android share sheet), or paste a mint. Pool links are resolved to the pool's token.
 - **Plain-language risk cards.** Price, 1h change, main-pool liquidity, sells vs buys in the last hour, holders and top 10 share, mint and freeze authority, pool age.
 - **Background alarms.** Every 15 minutes (Android's minimum for periodic work), even with the app closed, Rugbell compares the new reading with the last one and sends a notification when a rule fires.
+- **See what changed.** Tap a token or an alarm: the detail shows price, pool liquidity (with the part the price move doesn't explain) and top 10 share against the previous check, then the full current reading, with links to the pool on GeckoTerminal and the token on Solscan.
 - **Two sensitivity levels**, with every threshold shown on screen.
 
 ### Alarm rules

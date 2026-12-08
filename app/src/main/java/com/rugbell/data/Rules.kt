@@ -44,16 +44,19 @@ object Rules {
         val out = mutableListOf<Pair<String, String>>()
         val p0 = prev.priceUsd
         val p1 = cur.priceUsd
-        if (p0 != null && p1 != null && p0 > 0) out += "Price" to signedPct((p1 / p0 - 1) * 100)
+        val priceMove = if (p0 != null && p1 != null && p0 > 0) (p1 / p0 - 1) * 100 else null
+        if (priceMove != null) out += "Price" to signedPct(priceMove)
         val l0 = prev.liquidityUsd
         val l1 = cur.liquidityUsd
         if (l0 != null && l1 != null && l0 > 0 && prev.poolAddress != null && prev.poolAddress == cur.poolAddress) {
-            val beyond = liquidityPulledFraction(prev, cur)?.let { " (" + signedPct(-it * 100) + " beyond the price move)" } ?: ""
+            // the "beyond" part only adds something when the price moved; otherwise it repeats the liquidity change
+            val beyond = liquidityPulledFraction(prev, cur)?.takeIf { priceMove != null && !rounds0(priceMove) && !rounds0(it * 100) }
+                ?.let { " (" + signedPct(-it * 100) + " beyond the price move)" } ?: ""
             out += "Pool liquidity" to signedPct((l1 / l0 - 1) * 100) + beyond
         }
         val t0 = prev.top10Pct
         val t1 = cur.top10Pct
-        if (t0 != null && t1 != null) out += "Top 10 hold" to String.format(Locale.US, "%+.1f pts", t1 - t0)
+        if (t0 != null && t1 != null) out += "Top 10 hold" to (if (rounds0(t1 - t0)) "0.0 pts" else String.format(Locale.US, "%+.1f pts", t1 - t0))
         return out
     }
 
@@ -158,7 +161,14 @@ object Rules {
 
     fun pct(v: Double): String = String.format(Locale.US, "%.1f%%", v)
 
-    fun signedPct(v: Double?): String = if (v == null) "n/a" else String.format(Locale.US, "%+.1f%%", v)
+    /** "+3.2%", "-0.4%", and "0.0%" (never "-0.0%") for moves that round to nothing. */
+    fun signedPct(v: Double?): String = when {
+        v == null -> "n/a"
+        rounds0(v) -> "0.0%"
+        else -> String.format(Locale.US, "%+.1f%%", v)
+    }
+
+    private fun rounds0(v: Double) = Math.abs(v) < 0.05
 
     fun ago(ms: Long): String {
         val m = ms / 60_000
