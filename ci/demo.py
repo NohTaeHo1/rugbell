@@ -290,7 +290,7 @@ def main():
         tap(rid="refresh", why="check now", wait=8)
     snap("checked")
 
-    with Clip("Every token gets a plain-language risk card: liquidity, sell pressure, holders, and mint and freeze authority.", hold=1.5):
+    with Clip("Every token gets a plain-language risk card: liquidity, sell pressure, the largest sell, top 10 share, and warnings such as a brand-new pool.", hold=1.5):
         shell("input swipe 540 1700 540 900 900")
         time.sleep(2.5)
         shell("input swipe 540 1700 540 900 900")
@@ -299,6 +299,13 @@ def main():
 
     with Clip("A home screen widget puts the riskiest tokens first, with the reason.", speed=1.8, hold=2.5):
         ok_widget = pin_widget()
+
+    # one more real check, off camera, so the detail compares two readings more than a minute apart
+    # (the proxy caches market data for 60 s: two checks seconds apart would show the same numbers)
+    time.sleep(30)
+    scroll_top()
+    tap(rid="refresh", why="second check", wait=8)
+    log("second check done")
 
     with Clip("Alarms arrive as notifications. A background check also runs every 15 minutes, even with the app closed. Tap one to see why.", hold=2):
         shell("cmd statusbar expand-notifications")
@@ -320,7 +327,7 @@ def main():
             scroll_top()
             tap(text=r"^(JOB|MIHAO|ORE|BP)$", why="token detail", wait=3)
 
-    with Clip("The detail shows what changed since the previous check, with links to the pool on GeckoTerminal and the token on Solscan.", hold=2.5):
+    with Clip("The detail compares this check with the previous one, then shows holders and mint and freeze authority, with links to GeckoTerminal and Solscan.", hold=2.5):
         time.sleep(3)
     snap("detail")
     shell("input keyevent KEYCODE_BACK")

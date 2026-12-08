@@ -49,16 +49,20 @@ object Rules {
         val l0 = prev.liquidityUsd
         val l1 = cur.liquidityUsd
         if (l0 != null && l1 != null && l0 > 0 && prev.poolAddress != null && prev.poolAddress == cur.poolAddress) {
+            out += "Pool liquidity" to signedPct((l1 / l0 - 1) * 100)
             // the "beyond" part only adds something when the price moved; otherwise it repeats the liquidity change
-            val beyond = liquidityPulledFraction(prev, cur)?.takeIf { priceMove != null && !rounds0(priceMove) && !rounds0(it * 100) }
-                ?.let { " (" + signedPct(-it * 100) + " beyond the price move)" } ?: ""
-            out += "Pool liquidity" to signedPct((l1 / l0 - 1) * 100) + beyond
+            liquidityPulledFraction(prev, cur)?.takeIf { priceMove != null && !rounds0(priceMove) && !rounds0(it * 100) }
+                ?.let { out += "Beyond the price move" to signedPct(-it * 100) }
         }
         val t0 = prev.top10Pct
         val t1 = cur.top10Pct
         if (t0 != null && t1 != null) out += "Top 10 hold" to (if (rounds0(t1 - t0)) "0.0 pts" else String.format(Locale.US, "%+.1f pts", t1 - t0))
         return out
     }
+
+    /** True when every compared value rounds to no change: the detail then says so in one line instead of a table of zeros. */
+    fun noChange(changes: List<Pair<String, String>>): Boolean =
+        changes.isNotEmpty() && changes.all { it.second == "0.0%" || it.second == "0.0 pts" }
 
     /** Compares the new reading with the previous one. Only real changes in the data can raise an alarm. */
     fun alarms(prev: TokenSnap?, cur: TokenSnap, sens: Sensitivity): List<Alarm> {

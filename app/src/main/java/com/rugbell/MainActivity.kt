@@ -369,7 +369,10 @@ private fun Detail(t: TokenSnap, alarms: List<Alarm>, onClose: () -> Unit) {
             val changes = Rules.changes(prev, t)
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 // what Rugbell compares: this reading against the one before it
-                if (prev != null && changes.isNotEmpty()) {
+                if (prev != null && Rules.noChange(changes)) {
+                    Text("No change since the previous check (${Rules.ago(t.takenAtMs - prev.takenAtMs)} earlier) in price, pool liquidity or top 10 share.",
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("changes"))
+                } else if (prev != null && changes.isNotEmpty()) {
                     Text("Since the previous check (${Rules.ago(t.takenAtMs - prev.takenAtMs)} earlier)", fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.testTag("changes"))
                     changes.forEach { (k, v) -> Line(k, v) }
@@ -404,11 +407,11 @@ private fun Detail(t: TokenSnap, alarms: List<Alarm>, onClose: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     t.poolAddress?.let { pool ->
                         TextButton(onClick = { openUrl(ctx, "https://www.geckoterminal.com/solana/pools/$pool") }, modifier = Modifier.testTag("open_pool")) {
-                            Text("Pool on GeckoTerminal", style = MaterialTheme.typography.labelSmall)
+                            Text("Pool on GeckoTerminal \u2197", style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     TextButton(onClick = { openUrl(ctx, "https://solscan.io/token/${t.mint}") }, modifier = Modifier.testTag("open_token")) {
-                        Text("Token on Solscan", style = MaterialTheme.typography.labelSmall)
+                        Text("Token on Solscan \u2197", style = MaterialTheme.typography.labelSmall)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

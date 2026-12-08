@@ -30,8 +30,10 @@ class RulesTest {
         // price -36% leaves sqrt(0.64) = 80% of the liquidity; 60% remained, so 25% left beyond the price move
         val c = Rules.changes(snap(liq = 100_000.0, price = 0.01, top10 = 40.0), snap(liq = 60_000.0, price = 0.0064, top10 = 45.5, t = 2_000_000L)).toMap()
         assertEquals("-36.0%", c["Price"])
-        assertEquals("-40.0% (-25.0% beyond the price move)", c["Pool liquidity"])
+        assertEquals("-40.0%", c["Pool liquidity"])
+        assertEquals("-25.0%", c["Beyond the price move"])
         assertEquals("+5.5 pts", c["Top 10 hold"])
+        assertTrue(!Rules.noChange(c.toList()))
         // a different main pool is not compared
         assertTrue("Pool liquidity" !in Rules.changes(snap(pool = "P1"), snap(pool = "P2", t = 2_000_000L)).toMap())
         // nothing moved: plain zeros, no "-0.0%" and no repeated "beyond the price move"
@@ -39,8 +41,14 @@ class RulesTest {
         assertEquals("0.0%", same["Price"])
         assertEquals("0.0%", same["Pool liquidity"])
         assertEquals("0.0 pts", same["Top 10 hold"])
+        assertTrue("Beyond the price move" !in same)
+        assertTrue(Rules.noChange(same.toList()))
+        assertTrue(!Rules.noChange(emptyList()))
         // price flat but liquidity down: the liquidity change speaks for itself
-        assertEquals("-30.0%", Rules.changes(snap(liq = 100_000.0, price = 0.01), snap(liq = 70_000.0, price = 0.01, t = 2_000_000L)).toMap()["Pool liquidity"])
+        val flat = Rules.changes(snap(liq = 100_000.0, price = 0.01), snap(liq = 70_000.0, price = 0.01, t = 2_000_000L)).toMap()
+        assertEquals("-30.0%", flat["Pool liquidity"])
+        assertTrue("Beyond the price move" !in flat)
+        assertTrue(!Rules.noChange(flat.toList()))
         assertEquals("0.0%", Rules.signedPct(-0.04))
         assertEquals("-0.1%", Rules.signedPct(-0.06))
     }

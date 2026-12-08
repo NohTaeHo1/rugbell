@@ -103,7 +103,7 @@ def main():
     parts = [card("intro", "Rugbell", "Rug alarms for the Solana tokens you hold.\nNative Android for Seeker.\nSeeker Connect (MWA) + CoinGecko API", 3.5)]
     parts += [segment(i, c) for i, c in enumerate(clips, 1)]
     parts.append(card("outro", "Rugbell",
-                      "Recorded on an Android emulator with the MWA Fake Wallet. Every number and alarm is live CoinGecko API data at recording time, nothing simulated.\n\nData provided by CoinGecko", 4))
+                      "Recorded on an Android emulator with the MWA Fake Wallet. Every market number and alarm comes from live CoinGecko data. Nothing is simulated.\n\nData provided by CoinGecko", 4))
     parts = [p for p in parts if p]
     with open(os.path.join(OUT, "concat.txt"), "w", encoding="utf-8") as f:
         f.writelines("file '%s'\n" % p for p in parts)
