@@ -18,7 +18,7 @@ RATE = 24000
 
 # shared with ci/video.py (the title cards)
 INTRO = "Rugbell. Rug alarms for the Solana tokens you hold. A native Android app for Seeker, built on Seeker Connect and the CoinGecko API."
-OUTRO = "Recorded on an Android emulator with the Mobile Wallet Adapter Fake Wallet. Every number and alarm is live CoinGecko data. Nothing is simulated."
+OUTRO = "Recorded on an Android emulator with the Mobile Wallet Adapter Fake Wallet. Every market number and alarm comes from live CoinGecko data. Nothing is simulated."
 
 
 def speak(pipe, text, path):

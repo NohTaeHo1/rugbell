@@ -244,16 +244,16 @@ def main():
     time.sleep(8)  # let the launcher settle after boot (a busy emulator shows "isn't responding" otherwise)
     screen()
 
-    with Clip("Rugbell: rug alarms for the Solana tokens you hold. Native Android, built for Seeker.", hold=2.5):
+    with Clip("Price alerts come too late, after the pool is empty. Rugbell watches for liquidity pulls, sell waves and whale sells in the background.", hold=2.5):
         shell("monkey -p %s -c android.intent.category.LAUNCHER 1" % APP)
         time.sleep(4)
     snap("home")
 
-    with Clip("Connect with Seeker Connect, the Mobile Wallet Adapter. Here: the MWA Fake Wallet.", speed=1.8):
+    with Clip("Connect with Seeker Connect. Here: the MWA Fake Wallet.", speed=1.8):
         ok_connect = tap(text=r"^connect with", why="connect") and wallet_approve("authorize")
     snap("connected")
 
-    with Clip("Sign one message to prove the wallet is yours. Rugbell only reads balances.", speed=1.8, hold=2.5):
+    with Clip("Sign one message to prove the wallet is yours. Rugbell checks the signature on the phone and only reads balances.", speed=1.8, hold=2.5):
         ok_sign = tap(rid="verify", why="sign in and import") and wallet_approve("sign")
         time.sleep(5)
     ns = snap("signed")
@@ -269,7 +269,7 @@ def main():
         ok_starter = tap(rid="starter", why="starter", wait=12)
     snap("starter")
 
-    with Clip("Share a post from X or Telegram to Rugbell. It finds the contract addresses and starts watching.", hold=2.5):
+    with Clip("Share a post from X or Telegram into Rugbell. It finds the contract addresses and starts watching.", hold=2.5):
         share("aping $JOB here, CA: " + JOB + " ... group chat also likes " + ORE + " and " + BP)
     snap("shared_job")
 
@@ -290,7 +290,7 @@ def main():
         tap(rid="refresh", why="check now", wait=8)
     snap("checked")
 
-    with Clip("Plain-language risk cards for every token.", hold=1.5):
+    with Clip("Every token gets a plain-language risk card: liquidity, sell pressure, holders, and mint and freeze authority.", hold=1.5):
         shell("input swipe 540 1700 540 900 900")
         time.sleep(2.5)
         shell("input swipe 540 1700 540 900 900")
