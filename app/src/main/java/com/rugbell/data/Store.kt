@@ -44,6 +44,11 @@ class Store(context: Context) {
 
     fun saveSnapshot(s: TokenSnap) = p.edit().putString("snap_${s.mint}", toJson(s).toString()).apply()
 
+    /** The reading before the last one, so the detail view can show what changed between the two checks. */
+    fun previous(mint: String): TokenSnap? = p.getString("prev_$mint", null)?.let { runCatching { fromJson(JSONObject(it)) }.getOrNull() }
+
+    fun savePrevious(s: TokenSnap) = p.edit().putString("prev_${s.mint}", toJson(s).toString()).apply()
+
     /** When an alarm of this kind last fired for this token, to avoid repeating it every 15 minutes. */
     fun lastFired(mint: String, kind: AlarmKind): Long = p.getLong("fired_${mint}_${kind.name}", 0)
 

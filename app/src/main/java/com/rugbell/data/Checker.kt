@@ -45,6 +45,7 @@ class Checker(private val api: Api, private val store: Store) {
                 store.markFired(mint, a.kind, nowMs)
                 alarms += a
             }
+            if (prev != null) store.savePrevious(prev)
             store.saveSnapshot(cur)
             out[mint] = cur
         }

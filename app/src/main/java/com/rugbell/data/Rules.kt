@@ -35,6 +35,28 @@ object Rules {
         return 1.0 - (l1 / l0) / implied
     }
 
+    /**
+     * What changed between the previous reading and this one, for the detail view: price, pool liquidity
+     * (with the part the price move doesn't explain) and the top 10 share. Empty when there is no earlier reading.
+     */
+    fun changes(prev: TokenSnap?, cur: TokenSnap): List<Pair<String, String>> {
+        if (prev == null) return emptyList()
+        val out = mutableListOf<Pair<String, String>>()
+        val p0 = prev.priceUsd
+        val p1 = cur.priceUsd
+        if (p0 != null && p1 != null && p0 > 0) out += "Price" to signedPct((p1 / p0 - 1) * 100)
+        val l0 = prev.liquidityUsd
+        val l1 = cur.liquidityUsd
+        if (l0 != null && l1 != null && l0 > 0 && prev.poolAddress != null && prev.poolAddress == cur.poolAddress) {
+            val beyond = liquidityPulledFraction(prev, cur)?.let { " (" + signedPct(-it * 100) + " beyond the price move)" } ?: ""
+            out += "Pool liquidity" to signedPct((l1 / l0 - 1) * 100) + beyond
+        }
+        val t0 = prev.top10Pct
+        val t1 = cur.top10Pct
+        if (t0 != null && t1 != null) out += "Top 10 hold" to String.format(Locale.US, "%+.1f pts", t1 - t0)
+        return out
+    }
+
     /** Compares the new reading with the previous one. Only real changes in the data can raise an alarm. */
     fun alarms(prev: TokenSnap?, cur: TokenSnap, sens: Sensitivity): List<Alarm> {
         val out = mutableListOf<Alarm>()

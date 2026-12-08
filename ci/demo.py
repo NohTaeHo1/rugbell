@@ -319,6 +319,9 @@ def main():
             time.sleep(1)
             scroll_top()
             tap(text=r"^(JOB|MIHAO|ORE|BP)$", why="token detail", wait=3)
+
+    with Clip("The detail shows what changed since the previous check, with links to the pool on GeckoTerminal and the token on Solscan.", hold=2.5):
+        time.sleep(3)
     snap("detail")
     shell("input keyevent KEYCODE_BACK")
     time.sleep(2)

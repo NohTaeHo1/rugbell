@@ -25,6 +25,18 @@ class RulesTest {
     private fun kinds(prev: TokenSnap?, cur: TokenSnap, s: Sensitivity = Sensitivity.NORMAL) = Rules.alarms(prev, cur, s).map { it.kind }
 
     @Test
+    fun changesSinceLastCheck() {
+        assertTrue(Rules.changes(null, snap()).isEmpty())
+        // price -36% leaves sqrt(0.64) = 80% of the liquidity; 60% remained, so 25% left beyond the price move
+        val c = Rules.changes(snap(liq = 100_000.0, price = 0.01, top10 = 40.0), snap(liq = 60_000.0, price = 0.0064, top10 = 45.5, t = 2_000_000L)).toMap()
+        assertEquals("-36.0%", c["Price"])
+        assertEquals("-40.0% (-25.0% beyond the price move)", c["Pool liquidity"])
+        assertEquals("+5.5 pts", c["Top 10 hold"])
+        // a different main pool is not compared
+        assertTrue("Pool liquidity" !in Rules.changes(snap(pool = "P1"), snap(pool = "P2", t = 2_000_000L)).toMap())
+    }
+
+    @Test
     fun calmTokenRaisesNothing() {
         assertTrue(kinds(snap(), snap(t = 2_000_000L, sellUsd = 3_000.0, buyUsd = 3_500.0, maxSell = 400.0)).isEmpty())
     }

@@ -64,6 +64,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rugbell.data.Alarm
 import com.rugbell.data.Rules
 import com.rugbell.data.Sensitivity
+import com.rugbell.data.Store
+import androidx.compose.foundation.verticalScroll
 import com.rugbell.data.TokenSnap
 import com.rugbell.ui.theme.RugbellColors
 import com.rugbell.ui.theme.RugbellTheme
@@ -362,7 +364,21 @@ private fun Detail(t: TokenSnap, alarms: List<Alarm>, onClose: () -> Unit) {
         confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
         title = { Text(if (t.name.equals(t.symbol, ignoreCase = true)) t.symbol else "${t.symbol} · ${t.name}") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val ctx = LocalContext.current
+            val prev = remember(t.mint, t.takenAtMs) { Store(ctx).previous(t.mint)?.takeIf { it.takenAtMs < t.takenAtMs } }
+            val changes = Rules.changes(prev, t)
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // what Rugbell compares: this reading against the one before it
+                if (prev != null && changes.isNotEmpty()) {
+                    Text("Since the previous check (${Rules.ago(t.takenAtMs - prev.takenAtMs)} earlier)", fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.testTag("changes"))
+                    changes.forEach { (k, v) -> Line(k, v) }
+                } else {
+                    Text("Changes appear after the next check.", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text("Now", fontWeight = FontWeight.SemiBold)
                 Line("Price", Rules.price(t.priceUsd))
                 Line("Change 1h / 24h", Rules.signedPct(t.change1hPct) + " / " + Rules.signedPct(t.change24hPct))
                 Line("Main pool", (t.poolName ?: "n/a") + (t.dex?.let { " ($it)" } ?: ""))
@@ -384,7 +400,17 @@ private fun Detail(t: TokenSnap, alarms: List<Alarm>, onClose: () -> Unit) {
                     alarms.take(5).forEach { Text("• ${it.title} (${Rules.ago(System.currentTimeMillis() - it.atMs)} ago)", style = MaterialTheme.typography.bodySmall) }
                 }
                 Spacer(Modifier.height(6.dp))
-                val ctx = LocalContext.current
+                // check it yourself: the pool on GeckoTerminal (CoinGecko's DEX explorer) and the token on Solscan
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    t.poolAddress?.let { pool ->
+                        TextButton(onClick = { openUrl(ctx, "https://www.geckoterminal.com/solana/pools/$pool") }, modifier = Modifier.testTag("open_pool")) {
+                            Text("Pool on GeckoTerminal", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    TextButton(onClick = { openUrl(ctx, "https://solscan.io/token/${t.mint}") }, modifier = Modifier.testTag("open_token")) {
+                        Text("Token on Solscan", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Mint ${t.mint.take(6)}…${t.mint.takeLast(6)}", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -396,6 +422,10 @@ private fun Detail(t: TokenSnap, alarms: List<Alarm>, onClose: () -> Unit) {
             }
         },
     )
+}
+
+private fun openUrl(ctx: android.content.Context, url: String) {
+    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
 @Composable
