@@ -101,6 +101,7 @@ jobs:
           rc=0
           python3 -I ci/video.py || rc=$?
           if [ -f out/rugbell-demo-video.mp4 ]; then ffmpeg -loglevel error -y -i out/rugbell-demo-video.mp4 -vf "fps=1/5,scale=180:-1,tile=9x4" -frames:v 1 out/sheet.png || true; fi
+          if [ -f out/rugbell-demo-video-16x9.mp4 ]; then ffmpeg -loglevel error -y -ss 60 -i out/rugbell-demo-video-16x9.mp4 -frames:v 1 out/wide-frame.png || true; fi
           ls -la out
           # a missing scene fails the run instead of shipping a shorter video quietly
           exit $rc
