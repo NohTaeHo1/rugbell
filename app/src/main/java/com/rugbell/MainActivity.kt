@@ -167,7 +167,7 @@ fun Home(
                 Text("Rugbell", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
             Text(
-                "Wakes you up when a Solana token you hold starts to rug: liquidity pulled, sellers piling in, sharp drops.",
+                "Rings an alarm when a Solana token you hold starts to rug: liquidity pulled, sellers piling in, sharp drops.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
