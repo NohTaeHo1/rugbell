@@ -12,13 +12,13 @@ Everything the [dApp Store Publisher Portal](https://publish.solanamobile.com) a
 | Website | https://github.com/NohTaeHo1/rugbell | public HTTPS, about the app |
 | Privacy policy | https://github.com/NohTaeHo1/rugbell/blob/main/docs/privacy.md | public HTTPS |
 | Terms of service | https://github.com/NohTaeHo1/rugbell/blob/main/docs/terms.md | public HTTPS |
+| Support | https://github.com/NohTaeHo1/rugbell/issues | |
 
 `docs/index.html`, `privacy.html` and `terms.html` are the same pages as a small static site, ready for GitHub Pages (main branch, `/docs`) if a project site is preferred over the GitHub links.
-| Support | https://github.com/NohTaeHo1/rugbell/issues | |
 
 **Long description**
 
-Long-tail Solana tokens can lose most of their liquidity in minutes, and holders usually find out hours later from a chart. Rugbell watches the tokens you hold and wakes you up first.
+Long-tail Solana tokens can lose most of their liquidity in minutes, and holders usually find out hours later from a chart. Rugbell watches the tokens you hold and warns you first.
 
 Connect with Seeker Connect (Mobile Wallet Adapter) and sign one message to show the wallet is yours. Rugbell imports the tokens you hold, or you can share a post, contract address or DEX link to it from X or Telegram. An empty wallet can start from today's trending Solana tokens plus SKR.
 

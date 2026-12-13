@@ -1,6 +1,6 @@
 # Rugbell
 
-**Rug alarms for the Solana tokens you hold.** Rugbell watches the long-tail tokens in your wallet and wakes you up when one starts to go wrong: liquidity pulled from its main pool, sellers piling in, one wallet dumping a large bag, a sharp drop within the hour, or the top holders suddenly moving.
+**Rug alarms for the Solana tokens you hold.** Rugbell watches the long-tail tokens in your wallet in the background and sends a high-priority alarm when one starts to go wrong: liquidity pulled from its main pool, sellers piling in, one wallet dumping a large bag, a sharp drop within the hour, or the top holders suddenly moving.
 
 A native Android app for Solana Mobile (Seeker), built for the Long Tail hackathon (Seeker Mobile Apps track). Market data: CoinGecko API. Wallet: Seeker Connect / Mobile Wallet Adapter.
 
@@ -14,13 +14,19 @@ A native Android app for Solana Mobile (Seeker), built for the Long Tail hackath
 
 Screenshots from the CI demo run (Android emulator, MWA Fake Wallet, live CoinGecko data on Dec 8, 2026, commit 77e3a74, CI run 48047870663).
 
+**Try the APK in 4 steps**
+1. Install the APK above and allow notifications.
+2. Tap the Seeker Connect button and approve in any Mobile Wallet Adapter wallet (Seeker, or the MWA Fake Wallet on an emulator: `fakewallet-v1-debug.apk` from the [Mobile Wallet Adapter releases](https://github.com/solana-mobile/mobile-wallet-adapter/releases)), then tap **Sign in & import tokens** and sign.
+3. If the wallet holds no tokens, tap **Try it with today's trending Solana tokens + SKR**.
+4. Switch to **Sensitive** and tap **Check now**. Alarms fire only when live data crosses a threshold.
+
 ## The problem
 
-Long-tail tokens on Solana can lose most of their liquidity in minutes. Holders usually find out hours later, from a chart. Price alerts don't help much: by the time the price alert fires, the pool is already empty. The earlier signals are in the onchain data (liquidity leaving the pool, more sellers than buyers, holder concentration) and they need watching while you sleep. A browser tab can't do that. A phone can.
+Long-tail tokens on Solana can lose most of their liquidity in minutes. Holders usually find out hours later, from a chart. Price alerts don't help much: by the time the price alert fires, the pool is already empty. The earlier signals are in the onchain data (liquidity leaving the pool, more sellers than buyers, holder concentration) and they need watching when you are not looking. A browser tab can't do that. A phone running background checks can (Android may delay them in battery saver or deep sleep; see Limits).
 
 ## What it does
 
-- **Connect and prove it's your wallet.** Connect with Seeker Connect (Mobile Wallet Adapter), then sign one Sign in with Solana style message. Rugbell checks the Ed25519 signature against the wallet's address itself (it does not just trust the wallet's reply), then reads your token balances and adds them to the watchlist. It never asks to move funds.
+- **Connect and prove it's your wallet.** Connect with Seeker Connect (Mobile Wallet Adapter), then sign one plain sign-in message (not a transaction). Rugbell checks the Ed25519 signature against the wallet's address itself (it does not just trust the wallet's reply), then reads your token balances and adds them to the watchlist. It never asks to move funds.
 - **Add tokens from anywhere.** Share a post, a contract address or a DEX pool link to Rugbell from X, Telegram or a browser (Android share sheet), or paste a mint. Pool links are resolved to the pool's token.
 - **Plain-language risk cards.** Price, 1h change, main-pool liquidity, sells vs buys in the last hour, holders and top 10 share, mint and freeze authority, pool age.
 - **Background alarms.** Every 15 minutes (Android's minimum for periodic work), even with the app closed, Rugbell compares the new reading with the last one and sends a notification when a rule fires.

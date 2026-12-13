@@ -182,11 +182,15 @@ fun Home(
         }
         // what matters first: is anything wrong with what I hold?
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Watching ${state.tokens.size + state.pending.size}", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text(if (state.lastCheckMs > 0) "checked ${Rules.ago(System.currentTimeMillis() - state.lastCheckMs)} ago" else "not checked yet",
-                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = onRefresh, enabled = !state.busy, modifier = Modifier.testTag("refresh")) { Text("Check now") }
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Watching ${state.tokens.size + state.pending.size}", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(if (state.lastCheckMs > 0) "checked ${Rules.ago(System.currentTimeMillis() - state.lastCheckMs)} ago" else "not checked yet",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = onRefresh, enabled = !state.busy, modifier = Modifier.testTag("refresh")) { Text("Check now") }
+                }
+                // attribution right above the market data it covers, linked (CoinGecko attribution guide)
+                CoinGeckoCredit()
             }
         }
         if (state.tokens.isEmpty() && state.pending.isEmpty()) {
@@ -238,10 +242,26 @@ fun Home(
             }
         }
         item {
-            HorizontalDivider()
-            Text("Data provided by CoinGecko", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 12.dp))
+            Column {
+                HorizontalDivider()
+                CoinGeckoCredit(Modifier.padding(vertical = 8.dp))
+            }
         }
     }
+}
+
+private const val COINGECKO_URL = "https://www.coingecko.com/?utm_source=rugbell&utm_medium=referral"
+
+/** "Data provided by CoinGecko", next to the data it covers and linked to CoinGecko. */
+@Composable
+private fun CoinGeckoCredit(modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    Text(
+        "Data provided by CoinGecko ↗",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.clickable { openUrl(ctx, COINGECKO_URL) }.padding(vertical = 4.dp).testTag("cg_credit"),
+    )
 }
 
 private fun thresholdText(s: Sensitivity) =
@@ -421,7 +441,7 @@ private fun Detail(t: TokenSnap, alarms: List<Alarm>, onClose: () -> Unit) {
                         ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("mint", t.mint))
                     }) { Text("Copy mint", style = MaterialTheme.typography.labelSmall) }
                 }
-                Text("Data provided by CoinGecko", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CoinGeckoCredit()
             }
         },
     )

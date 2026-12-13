@@ -269,7 +269,7 @@ def main():
         ok_starter = tap(rid="starter", why="starter", wait=12)
     snap("starter")
 
-    with Clip("Share a post from X or Telegram into Rugbell. It finds the contract addresses and starts watching.", hold=2.5):
+    with Clip("Share a post into Rugbell from X, Telegram or any app. Here the test script sends the same share intent. Rugbell finds the contract addresses and starts watching.", hold=2.5):
         share("aping $JOB here, CA: " + JOB + " ... group chat also likes " + ORE + " and " + BP)
     snap("shared_job")
 

@@ -2,7 +2,7 @@
 """Joins the step clips recorded by ci/demo.py into one captioned demo video of at most 3 minutes.
 
 Input: out/clips.json, out/clip_NN.mp4 and, if ci/narrate.py ran, out/nar_*.wav.
-Output: out/rugbell-demo-video.mp4 (720x1600, H.264 + AAC narration).
+Output: out/rugbell-demo-video.mp4 (720x1600, H.264 + AAC narration) and out/rugbell-demo-video-16x9.mp4 (the same video framed 1920x1080).
 Each clip keeps its real screen recording; the only edits are a caption bar, a per-step speed-up while the app
 waits on the network, holding the last frame until the narration ends, and a title card at each end.
 """
@@ -102,6 +102,31 @@ def segment(i, clip):
     return out if ok else None
 
 
+def side_text(name, lines, size, color, x, y0, step):
+    """Left-aligned lines at a fixed x (the title panels beside the phone in the 16:9 copy)."""
+    out = []
+    for k, line in enumerate(lines):
+        if not line.strip():
+            continue
+        p = os.path.join(OUT, "%s_%d.txt" % (name, k))
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(line)
+        out.append(f"drawtext={FONT}:textfile={p}:expansion=none:fontsize={size}:fontcolor={color}:x={x}:y={y0}+{k * step}")
+    return ",".join(out)
+
+
+def landscape(src):
+    """A 1920x1080 copy of the same recording: the phone screen in the middle, the app name and stack beside it.
+    Vertical videos of 3 minutes or less upload to YouTube as Shorts; a 16:9 copy plays as a normal video."""
+    out = os.path.join(OUT, "rugbell-demo-video-16x9.mp4")
+    vf = (f"scale=-2:1080,pad=1920:1080:(ow-iw)/2:0:color={BG}," +
+          side_text("side_t", ["Rugbell"], 72, ACCENT, 110, 400, 80) + "," +
+          side_text("side_l", ["Rug alarms for the", "Solana tokens you hold"], 34, "0xE8EDF5", 110, 500, 48) + "," +
+          side_text("side_r", ["Native Android for Seeker", "Seeker Connect (MWA)", "CoinGecko onchain data", "", "Data provided by CoinGecko"], 30, "0xAEB8C8", 1250, 420, 46))
+    ok = run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf", vf, *ENC, out])
+    return out if ok else None
+
+
 def main():
     path = os.path.join(OUT, "clips.json")
     if not os.path.exists(path):
@@ -111,7 +136,7 @@ def main():
     parts = [card("intro", "Rugbell", "Rug alarms for the Solana tokens you hold.\nNative Android for Seeker.\nSeeker Connect (MWA) + CoinGecko API", 3.5)]
     parts += [segment(i, c) for i, c in enumerate(clips, 1)]
     parts.append(card("outro", "Rugbell",
-                      "Recorded on an Android emulator with the MWA Fake Wallet. Every market number and alarm comes from live CoinGecko data. Nothing is simulated.\n\nData provided by CoinGecko", 4))
+                      "Recorded on an Android emulator with the MWA Fake Wallet. Every market number and alarm comes from live CoinGecko data.\n\nData provided by CoinGecko", 4))
     missing = [k for k, p in enumerate(parts) if not p]
     parts = [p for p in parts if p]
     with open(os.path.join(OUT, "concat.txt"), "w", encoding="utf-8") as f:
@@ -130,6 +155,8 @@ def main():
         os.replace(joined, final)
     print("segments: %s" % ", ".join("%s %.1fs" % (os.path.basename(p), duration(p)) for p in parts))
     print("video: %.1fs before fit, %.1fs final -> %s" % (total, duration(final), final))
+    wide = landscape(final)
+    print("16:9 copy: %s" % (("%.1fs -> %s" % (duration(wide), wide)) if wide else "failed (the vertical video is unaffected)"), flush=True)
     if missing:
         # parts are intro (0), steps 1..n, outro (n+1)
         print("MISSING parts %s: the video lacks those scenes" % missing, flush=True)

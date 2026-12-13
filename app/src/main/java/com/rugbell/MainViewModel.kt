@@ -57,7 +57,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val seekerConnect = SeekerConnect(
         SeekerConnectConfig(
-            identity = DappIdentity("Rugbell", "https://rugbell.app", "favicon.ico"),
+            // identity the wallet shows: the public repository (a URL we control), icon relative to it
+            identity = DappIdentity("Rugbell", "https://github.com/NohTaeHo1/rugbell/", "raw/main/docs/dapp-store/icon-512.png"),
             chain = "solana:mainnet",
         ),
         MwaSeekerLink(application),
@@ -88,12 +89,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         perform { seekerConnect.connect(host); null }
     }
 
-    /** Sign in with Solana style message: proves the wallet is yours before its holdings are watched. */
+    /**
+     * Plain sign-in message: proves the wallet is yours before its holdings are watched.
+     * Deliberately not in the Sign In With Solana layout ("<domain> wants you to sign in..."): Rugbell has no web domain,
+     * and wallets that parse that layout warn when the domain does not match the app.
+     */
     fun verifyAndImport(host: ComponentActivity) = host.lifecycleScope.launch {
         perform {
             val address = checkNotNull(_ui.value.address)
-            val msg = "Rugbell wants you to sign in with your Solana account:\n$address\n\n" +
-                "Watch my token holdings and alert me about liquidity pulls, sell pressure and sharp drops.\n\n" +
+            val msg = "Sign in to Rugbell\n\nWallet: $address\n\n" +
+                "Watch my token holdings and alert me about liquidity pulls, sell pressure and sharp drops.\n" +
+                "This signature only proves I own this wallet. It is not a transaction and cannot move funds.\n\n" +
                 "Issued At: ${Instant.now()}"
             val message = msg.encodeToByteArray()
             val reply = seekerConnect.signMessages(host, listOf(address), listOf(message)).single()
@@ -107,7 +113,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             store.verifiedWallet = address
             _ui.update { it.copy(verified = true) }
             val signed = "Signed (${Base58.encodeToString(sig!!).take(8)}…), signature checked."
-            // Seeker Genesis Token: checked onchain by the proxy (Token-2022 group membership), shown as a badge
+            // Seeker Genesis Token: checked onchain from the phone over Solana RPC (proxy as fallback; Token-2022 group membership), shown as a badge
             val sgt = runCatching { api.seekerGenesis(address).firstOrNull() }.getOrNull()
             store.seekerGenesis = sgt
             _ui.update { it.copy(sgt = sgt) }
